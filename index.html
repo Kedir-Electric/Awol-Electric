@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedir Electric — የገመድ እና ብሬከር ማስያ</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #eef3f9; color: #0f172a; }
+    .container { max-width: 480px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff; padding: 20px 16px; border-radius: 16px; text-align: center;
+      margin-bottom: 16px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+    .header h1 { margin: 0 0 6px; font-size: 22px; }
+    .header p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+
+    .card {
+      background: #fff; padding: 18px; border-radius: 14px;
+      margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: #1e3a8a; }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 5px; color: #0f172a; }
+    input, select {
+      width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 15px; background: #f8fafc; color: #0f172a;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .calc-btn {
+      width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .result-box { display: none; }
+    .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .res-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .res-card.highlight { background: #eff6ff; border-color: #3b82f6; }
+    .res-val { font-size: 20px; font-weight: 800; color: #1d4ed8; }
+    .res-lbl { font-size: 12px; color: #475569; margin-top: 3px; font-weight: 600; }
+
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;
+    }
+    .row:last-child { border-bottom: none; }
+
+    .status-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      margin-top: 10px; line-height: 1.45;
+    }
+    .status-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-warn { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .status-bad { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .note {
+      font-size: 12px; color: #475569; background: #f8fafc;
+      border-left: 3px solid #0284c7; padding: 8px 10px; border-radius: 6px;
+      margin-top: 12px; line-height: 1.5;
+    }
+    .footer {
+      text-align: center; font-size: 12.5px; color: #475569; margin: 12px 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚡ Kedir Electric</h1>
+      <p>የገመድ (mm²)፣ ብሬከር (MCB/RCCB) እና Voltage Drop ማስያ</p>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ መረጃዎችን ያስገቡ</h2>
+
+      <label>የፈጣን ምርጫ (ምሳሌዎች)</label>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="setPreset(2200, '1p', 15)">የቤት ምጣድ (~2.2kW)</button>
+        <button type="button" class="preset-btn" onclick="setPreset(3500, '1p', 20)">ትልቅ ምጣድ / ስቶቭ (3.5kW)</button>
+        <button type="button" class="preset-btn" onclick="setPreset(2000, '1p', 10)">ውሃ ማሞቂያ (2kW)</button>
+        <button type="button" class="preset-btn" onclick="setPreset(7500, '3p', 30)">3-Phase ማሽን (7.5kW)</button>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="phaseType">የቮልቴጅ አይነት</label>
+          <select id="phaseType" onchange="updateVoltageHint()">
+            <option value="1p">Single-Phase (220V)</option>
+            <option value="3p">3-Phase (380V)</option>
+          </select>
+        </div>
+        <div>
+          <label for="inputMode">የምታስገባው መለኪያ</label>
+          <select id="inputMode" onchange="toggleInputMode()">
+            <option value="watt">ዋት (Watt - W)</option>
+            <option value="kw">ኪሎ ዋት (kW)</option>
+            <option value="amp">አምፔር (Amp - A)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label id="loadLabel" for="loadVal">የእቃው ሃይል (Watt)</label>
+          <input id="loadVal" type="number" min="1" step="any" placeholder="ምሳሌ: 2500">
+        </div>
+        <div>
+          <label for="pfVal">Power Factor (cos φ)</label>
+          <input id="pfVal" type="number" min="0.5" max="1" step="0.05" value="0.9">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="cableLen">የገመድ ርቀት (ሜትር - m)</label>
+          <input id="cableLen" type="number" min="1" step="any" value="15" placeholder="ምሳሌ: 20">
+        </div>
+        <div>
+          <label for="material">የገመድ አይነት</label>
+          <select id="material">
+            <option value="cu">መዳብ (Copper - Cu)</option>
+            <option value="al">አልሙኒየም (Aluminum - Al)</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="calc-btn" onclick="calculate()">🔍 አስላ (Calculate)</button>
+    </div>
+
+    <div id="resultCard" class="card result-box">
+      <h2>📊 የስሌት ውጤት</h2>
+
+      <div class="res-grid">
+        <div class="res-card highlight">
+          <div id="resAmp" class="res-val">0 A</div>
+          <div class="res-lbl">የእቃው አምፔር (Ib)</div>
+        </div>
+        <div class="res-card highlight">
+          <div id="resBreaker" class="res-val">0 A</div>
+          <div class="res-lbl">የሚመከር ብሬከር (MCB)</div>
+        </div>
+        <div class="res-card">
+          <div id="resCable" class="res-val">0 mm²</div>
+          <div class="res-lbl">የገመድ ውፍረት</div>
+        </div>
+        <div class="res-card">
+          <div id="resRccb" class="res-val">0 A</div>
+          <div class="res-lbl">RCCB / RCD መጠን</div>
+        </div>
+      </div>
+
+      <div class="row"><span>ቮልቴጅ (Voltage)</span><strong id="resVolt">220V</strong></div>
+      <div class="row"><span>የቮልቴጅ መቀነስ (Voltage Drop)</span><strong id="resVdrop">0 V (0%)</strong></div>
+      <div class="row"><span>ወደ እቃው የሚደርስ ቮልቴጅ</span><strong id="resEndVolt">220 V</strong></div>
+
+      <div id="vdStatus" class="status-banner status-ok"></div>
+
+      <div class="note">
+        <strong>ማሳሰቢያ፡</strong> ይህ ስሌት በመደበኛ የቤትና የንግድ ኤሌክትሪክ ዝርጋታ (IEC መመሪያ) መሰረት የተዘጋጀ ነው። ለሙቀት ወይም በቱቦ ውስጥ ለሚገቡ ብዙ ገመዶች አንድ ደረጃ ከፍ ያለ ገመድ (mm²) መጠቀም ይመከራል።
+      </div>
+    </div>
+
+    <div class="footer">© Kedir Electric — የኤሌክትሪክ ባለሙያዎች እና ተማሪዎች መርጃ</div>
+  </div>
+
+  <script>
+    const mcbSizes = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+    const rccbSizes = [25, 40, 63, 80, 100, 125];
+
+    // የመዳብ (Copper) እና አልሙኒየም (Aluminum) መደበኛ ውፍረቶችና ከፍተኛ አምፔር (Iz)
+    const cableTable = {
+      cu: [
+        { size: 1.5, maxAmp: 15 },
+        { size: 2.5, maxAmp: 21 },
+        { size: 4,   maxAmp: 28 },
+        { size: 6,   maxAmp: 36 },
+        { size: 10,  maxAmp: 50 },
+        { size: 16,  maxAmp: 68 },
+        { size: 25,  maxAmp: 89 },
+        { size: 35,  maxAmp: 110 },
+        { size: 50,  maxAmp: 134 }
+      ],
+      al: [
+        { size: 2.5, maxAmp: 16 },
+        { size: 4,   maxAmp: 22 },
+        { size: 6,   maxAmp: 28 },
+        { size: 10,  maxAmp: 39 },
+        { size: 16,  maxAmp: 53 },
+        { size: 25,  maxAmp: 70 },
+        { size: 35,  maxAmp: 86 },
+        { size: 50,  maxAmp: 104 }
+      ]
+    };
+
+    function setPreset(watt, phase, len) {
+      document.getElementById("phaseType").value = phase;
+      document.getElementById("inputMode").value = "watt";
+      document.getElementById("loadVal").value = watt;
+      document.getElementById("cableLen").value = len;
+      document.getElementById("pfVal").value = (phase === "3p") ? "0.85" : "0.95";
+      toggleInputMode();
+      calculate();
+    }
+
+    function updateVoltageHint() {
+      const p = document.getElementById("phaseType").value;
+      if (p === "1p") document.getElementById("pfVal").value = "0.9";
+      else document.getElementById("pfVal").value = "0.85";
+    }
+
+    function toggleInputMode() {
+      const mode = document.getElementById("inputMode").value;
+      const lbl = document.getElementById("loadLabel");
+      if (mode === "watt") lbl.textContent = "የእቃው ሃይል (Watt)";
+      else if (mode === "kw") lbl.textContent = "የእቃው ሃይል (kW)";
+      else lbl.textContent = "የእቃው አምፔር (Amp)";
+    }
+
+    function calculate() {
+      const phase = document.getElementById("phaseType").value;
+      const mode = document.getElementById("inputMode").value;
+      const val = parseFloat(document.getElementById("loadVal").value);
+      const pf = parseFloat(document.getElementById("pfVal").value) || 0.9;
+      const len = parseFloat(document.getElementById("cableLen").value) || 1;
+      const mat = document.getElementById("material").value;
+
+      if (!val || val <= 0) {
+        alert("እባክዎ ትክክለኛ የሃይል (Watt/kW/Amp) መጠን ያስገቡ።");
+        return;
+      }
+
+      const voltage = (phase === "3p") ? 380 : 220;
+      let current = 0;
+
+      if (mode === "amp") {
+        current = val;
+      } else {
+        const watts = (mode === "kw") ? val * 1000 : val;
+        if (phase === "1p") current = watts / (voltage * pf);
+        else current = watts / (Math.sqrt(3) * voltage * pf);
+      }
+
+      // MCB መምረጥ (ከእቃው አምፔር 1.25 እጥፍ ወይም ቀጣዩ መደበኛ መጠን)
+      const targetBreaker = current * 1.2;
+      const mcb = mcbSizes.find(s => s >= targetBreaker) || 125;
+
+      // RCCB መምረጥ (ከ MCB እኩል ወይም ከፍ ያለ)
+      const rccb = rccbSizes.find(s => s >= mcb) || 125;
+
+      // ገመድ (mm²) መምረጥ
+      const list = cableTable[mat];
+      let chosen = list.find(c => c.maxAmp >= mcb) || list[list.length - 1];
+
+      // Voltage Drop ስሌት (Resistivity: Cu = 0.0175, Al = 0.028 ohm*mm²/m)
+      const rho = (mat === "cu") ? 0.0175 : 0.028;
+      const factor = (phase === "1p") ? 2 : Math.sqrt(3);
+      let vDrop = (factor * len * current * rho) / chosen.size;
+      let vDropPct = (vDrop / voltage) * 100;
+
+      // Voltage Drop ከ 4% በላይ ከሆነ ገመዱን በአንድ ደረጃ ከፍ ማድረግ
+      let upgraded = false;
+      if (vDropPct > 4) {
+        const better = list.find(c => {
+          if (c.size < chosen.size) return false;
+          const vd = (factor * len * current * rho) / c.size;
+          return ((vd / voltage) * 100) <= 4;
+        });
+        if (better && better.size > chosen.size) {
+          chosen = better;
+          vDrop = (factor * len * current * rho) / chosen.size;
+          vDropPct = (vDrop / voltage) * 100;
+          upgraded = true;
+        }
+      }
+
+      const endVoltage = Math.max(0, voltage - vDrop);
+
+      document.getElementById("resAmp").textContent = current.toFixed(1) + " A";
+      document.getElementById("resBreaker").textContent = mcb + " A";
+      document.getElementById("resCable").textContent = chosen.size + " mm²";
+      document.getElementById("resRccb").textContent = rccb + " A (30mA)";
+      document.getElementById("resVolt").textContent = voltage + " V (" + (phase === "1p" ? "1-Phase" : "3-Phase") + ")";
+      document.getElementById("resVdrop").textContent = vDrop.toFixed(2) + " V (" + vDropPct.toFixed(2) + "%)";
+      document.getElementById("resEndVolt").textContent = endVoltage.toFixed(1) + " V";
+
+      const st = document.getElementById("vdStatus");
+      if (vDropPct <= 3) {
+        st.className = "status-banner status-ok";
+        st.textContent = upgraded
+          ? `✅ ርቀቱ ረጅም ስለሆነ Voltage Drop ለመቀነስ ገመዱ ወደ ${chosen.size} mm² ከፍ ተደርጓል — አሁን በጣም ጥሩ ነው!`
+          : "✅ የቮልቴጅ መቀነስ (Voltage Drop) ከ 3% በታች ነው — አስተማማኝ እና ፕሮፌሽናል መጠን ነው።";
+      } else if (vDropPct <= 5) {
+        st.className = "status-banner status-warn";
+        st.textContent = "⚠️ የቮልቴጅ መቀነስ በ3%–5% መካከል ነው። ረጅም ርቀት ከሆነ አንድ ደረጃ ወፍራም ገመድ ይመከራል።";
+      } else {
+        st.className = "status-banner status-bad";
+        st.textContent = "❌ የቮልቴጅ መቀነስ ከ 5% በላይ ነው! የእቃ መሞቅ ወይም የሃይል መቀነስ እንዳያስከትል ወፍራም ገመድ ይጠቀሙ።";
+      }
+
+      const rc = document.getElementById("resultCard");
+      rc.style.display = "block";
+      rc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  </script>
+</body>
+</html>
