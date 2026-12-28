@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kedir Electric — የገመድ፣ ብሬከር፣ የቤት ዝርጋታ እና BOQ ማስያ</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #eef3f9; color: #0f172a; }
+    .container { max-width: 560px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff; padding: 20px 16px 14px; border-radius: 16px; text-align: center;
+      margin-bottom: 16px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+    .header h1 { margin: 0 0 6px; font-size: 22px; }
+    .header p { margin: 0 0 12px; font-size: 13px; opacity: 0.92; }
+
+    .nav-tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      flex: 1; padding: 9px 8px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14); color: #fff;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: #1d4ed8; border-color: #fff; }
+
+    .card {
+      background: #fff; padding: 18px; border-radius: 14px;
+      margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: #1e3a8a; }
+    .section-title { font-size: 14.5px; color: #1e3a8a; margin: 16px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+
+    label { display: block; font-size: 12.5px; font-weight: 700; margin: 10px 0 4px; color: #0f172a; }
+    input, select {
+      width: 100%; min-height: 42px; padding: 8px 10px;
+      border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; background: #f8fafc; color: #0f172a;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .room-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .room-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .room-top input { margin: 0; font-weight: 700; background: #fff; }
+    .remove-room-btn {
+      background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+      border-radius: 8px; padding: 8px 10px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .add-room-btn {
+      width: 100%; padding: 10px; border: 1.5px dashed #2563eb; border-radius: 10px;
+      background: #eff6ff; color: #1d4ed8; font-weight: 800; font-size: 13.5px; cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .calc-btn {
+      width: 100%; margin-top: 14px; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8); color: #fff;
+      font-size: 15.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .export-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .save-img-btn {
+      flex: 1; min-width: 130px; padding: 11px 10px; border: none; border-radius: 10px;
+      background: #16a34a; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .share-img-btn {
+      flex: 1; min-width: 110px; padding: 11px 10px; border: none; border-radius: 10px;
+      background: #0f172a; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .pdf-btn {
+      flex: 1; min-width: 130px; padding: 11px 10px; border: none; border-radius: 10px;
+      background: #b45309; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .preset-btn {
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .result-box { display: none; }
+    .res-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .res-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 12px 8px; text-align: center;
+    }
+    .res-card.highlight { background: #eff6ff; border-color: #3b82f6; }
+    .res-val { font-size: 17px; font-weight: 800; color: #1d4ed8; }
+    .res-lbl { font-size: 11px; color: #475569; margin-top: 3px; font-weight: 600; }
+
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13px;
+    }
+    .row:last-child { border-bottom: none; }
+
+    .phase-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 12px; margin-top: 10px;
+    }
+    .phase-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12.5px; }
+    .phase-row:last-child { margin-bottom: 0; }
+    .bar-track { flex: 1; height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #1d4ed8; border-radius: 999px; }
+
+    .status-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      margin-top: 10px; line-height: 1.45;
+    }
+    .status-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-warn { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .status-bad { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .sim-box {
+      background: #0f172a; color: #f8fafc; border-radius: 14px;
+      padding: 14px; margin-top: 14px; border: 1px solid #334155;
+    }
+    .sim-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .sim-title { font-size: 14px; font-weight: 800; color: #38bdf8; }
+    .sim-status { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #16a34a; color: #fff; }
+    .sim-status.tripped { background: #dc2626; animation: pulseTrip 0.9s infinite alternate; }
+    .sim-status.playing { background: #7c3aed; }
+    @keyframes pulseTrip { from { opacity: 1; } to { opacity: 0.65; } }
+    .breaker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .mcb-btn {
+      border: 1.5px solid #475569; background: #1e293b; color: #e2e8f0;
+      border-radius: 10px; padding: 9px 10px; text-align: left; cursor: pointer;
+      font-size: 12px; font-weight: 700; transition: 0.15s;
+    }
+    .mcb-btn.on { border-color: #22c55e; background: #14532d; color: #dcfce7; }
+    .mcb-btn.tripped { border-color: #ef4444; background: #7f1d1d; color: #fee2e2; }
+    .mcb-sub { display: block; font-size: 10.5px; opacity: 0.85; margin-top: 2px; }
+    .sim-actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .play-btn { flex: 1; min-width: 120px; padding: 9px 8px; border: none; border-radius: 9px; background: #7c3aed; color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .overload-btn { flex: 1; min-width: 120px; padding: 9px 8px; border: none; border-radius: 9px; background: #d97706; color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .reset-btn { flex: 1; min-width: 90px; padding: 9px 8px; border: none; border-radius: 9px; background: #334155; color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .replay-step-bar {
+      background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 700; margin-bottom: 8px; text-align: center;
+      border: 1px solid #475569;
+    }
+    .live-canvas-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid #475569; background: #f4f5f7; }
+    .live-canvas-wrap canvas { display: block; width: 100%; height: auto; }
+
+    /* BOQ Table */
+    .boq-wrap { overflow-x: auto; margin-top: 8px; }
+    table.boq-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.boq-table th, table.boq-table td { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; }
+    table.boq-table th { background: #eff6ff; color: #1e3a8a; font-weight: 800; }
+    table.boq-table td.num, table.boq-table th.num { text-align: right; white-space: nowrap; }
+    table.boq-table input.price-inp {
+      width: 82px; min-height: 32px; padding: 4px 6px; font-size: 12px;
+      text-align: right; background: #fff; border-radius: 6px;
+    }
+    .quote-summary {
+      background: #f8fafc; border: 1.5px solid #2563eb; border-radius: 12px;
+      padding: 12px; margin-top: 10px;
+    }
+    .quote-total { font-size: 16px; color: #1d4ed8; font-weight: 900; }
+    .footer { text-align: center; font-size: 12.5px; color: #475569; margin: 12px 0 24px; }
+
+    /* Print / PDF Styling */
+    #printSheet { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container, .footer { display: none !important; }
+      #printSheet { display: block !important; padding: 20px; color: #0f172a; }
+      .print-hdr { border-bottom: 3px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; }
+      .print-hdr h1 { margin: 0; font-size: 22px; color: #1d4ed8; }
+      .print-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+      .print-table th, .print-table td { border: 1px solid #94a3b8; padding: 6px 8px; }
+      .print-table th { background: #e2e8f0; }
+      .print-sum { margin-top: 14px; text-align: right; font-size: 13.5px; line-height: 1.7; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚡ Kedir Electric</h1>
+      <p>የገመድ፣ ብሬከር፣ አኒሜሽን ዝርጋታ እና BOQ / Quotation ማስያ</p>
+      <div class="nav-tabs">
+        <button type="button" id="tabSingle" class="tab-btn active" onclick="switchTab('single')">🔌 የአንድ እቃ ማስያ</button>
+        <button type="button" id="tabHouse" class="tab-btn" onclick="switchTab('house')">🏠 የቤት ዝርጋታ & BOQ</button>
+      </div>
+    </div>
+
+    <!-- ታብ 1: የአንድ እቃ ማስያ -->
+    <div id="singleView">
+      <div class="card">
+        <h2>⚙️ መረጃዎችን ያስገቡ</h2>
+        <label>የፈጣን ምርጫ (ምሳሌዎች)</label>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" onclick="setPreset(2200, '1p', 15, 1.0)">የቤት ምጣድ (~2.2kW)</button>
+          <button type="button" class="preset-btn" onclick="setPreset(3500, '1p', 20, 1.0)">ትልቅ ምጣድ / ስቶቭ (3.5kW)</button>
+          <button type="button" class="preset-btn" onclick="setPreset(2000, '1p', 10, 1.0)">ውሃ ማሞቂያ (2kW)</button>
+          <button type="button" class="preset-btn" onclick="setPreset(7500, '3p', 30, 0.85)">3-Phase ማሽን (7.5kW)</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="phaseType">የቮልቴጅ አይነት</label>
+            <select id="phaseType" onchange="updateVoltageHint()">
+              <option value="1p">1-Phase (230V)</option>
+              <option value="3p">3-Phase (400V)</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputMode">የምታስገባው መለኪያ</label>
+            <select id="inputMode" onchange="toggleInputMode()">
+              <option value="watt">ዋት (Watt)</option>
+              <option value="kw">ኪሎ ዋት (kW)</option>
+              <option value="amp">አምፔር (Amp)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label id="loadLabel" for="loadVal">የእቃው ሃይል (Watt)</label>
+            <input id="loadVal" type="number" min="1" step="any" placeholder="ምሳሌ: 2500">
+          </div>
+          <div>
+            <label for="pfVal">Power Factor (cos φ)</label>
+            <input id="pfVal" type="number" min="0.5" max="1" step="0.05" value="0.95">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="cableLen">የገመድ ርቀት (m)</label>
+            <input id="cableLen" type="number" min="1" step="any" value="15">
+          </div>
+          <div>
+            <label for="material">የገመድ አይነት</label>
+            <select id="material">
+              <option value="cu">መዳብ (Cu — ρ=0.0175)</option>
+              <option value="al">አልሙኒየም (Al — ρ=0.028)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="calc-btn" onclick="calculate()">🔍 አስላ (Calculate)</button>
+      </div>
+
+      <div id="resultCard" class="card result-box">
+        <h2>📊 የስሌት ውጤት</h2>
+        <div class="res-grid">
+          <div class="res-card highlight"><div id="resAmp" class="res-val">0 A</div><div class="res-lbl">አምፔር (Ib)</div></div>
+          <div class="res-card highlight"><div id="resBreaker" class="res-val">0 A</div><div class="res-lbl">ብሬከር (MCB)</div></div>
+          <div class="res-card"><div id="resCable" class="res-val">0 mm²</div><div class="res-lbl">ገመድ</div></div>
+        </div>
+        <div class="row"><span>ቮልቴጅ</span><strong id="resVolt">230 V</strong></div>
+        <div class="row"><span>Voltage Drop</span><strong id="resVdrop">0 V (0%)</strong></div>
+        <div class="row"><span>የሚደርስ ቮልቴጅ</span><strong id="resEndVolt">230 V</strong></div>
+        <div id="vdStatus" class="status-banner status-ok"></div>
+        <div class="export-row">
+          <button type="button" class="save-img-btn" onclick="exportResultImage('single', false)">📐 Wiring Plan PNG</button>
+          <button type="button" class="share-img-btn" onclick="exportResultImage('single', true)">📤 አጋራ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ታብ 2: የቤት ዝርጋታ + BOQ + Auto-Play Replay -->
+    <div id="houseView" style="display:none;">
+      <div class="card">
+        <h2>🏠 የክፍሎች ስምና ብዛት ያስገቡ</h2>
+        <div class="preset-row" style="margin-bottom:10px;">
+          <button type="button" class="preset-btn" onclick="addRoomTemplate('ሳሎን', 2, 3, '2-Gang', 0, 0, 0, 12)">+ ሳሎን</button>
+          <button type="button" class="preset-btn" onclick="addRoomTemplate('መኝታ ቤት', 1, 2, '1-Gang', 0, 0, 0, 15)">+ መኝታ ቤት</button>
+          <button type="button" class="preset-btn" onclick="addRoomTemplate('ማእድ ቤት', 1, 2, '1-Gang', 1, 1, 0, 14)">+ ማእድ ቤት</button>
+          <button type="button" class="preset-btn" onclick="addRoomTemplate('መታጠቢያ', 1, 0, '20A DP', 0, 0, 1, 16)">+ መታጠቢያ</button>
+          <button type="button" class="preset-btn" onclick="addRoomTemplate('ኮሪደር', 1, 0, 'Two-Way', 0, 0, 0, 10)">+ ኮሪደር</button>
+        </div>
+
+        <div id="roomsContainer"></div>
+        <button type="button" class="add-room-btn" onclick="addRoomTemplate('አዲስ ክፍል', 1, 1, '1-Gang', 0, 0, 0, 12)">➕ ሌላ ክፍል ጨምር</button>
+
+        <div class="grid-2">
+          <div>
+            <label for="hHeavy">❄️ ከባድ እቃ (AC/ፓምፕ)</label>
+            <input id="hHeavy" type="number" min="0" value="0">
+          </div>
+          <div>
+            <label for="clientName">👤 የደንበኛ ስም (ለQuotation)</label>
+            <input id="clientName" type="text" placeholder="ምሳሌ: አቶ በቀለ">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="hPhase">የPhase ምርጫ (ቆጣሪ)</label>
+            <select id="hPhase">
+              <option value="auto">ራስ-ሰር (Auto)</option>
+              <option value="1p">Single-Phase (230V — Max 25A)</option>
+              <option value="3p">3-Phase (400V)</option>
+            </select>
+          </div>
+          <div>
+            <label for="hDiversity">Diversity / Demand Factor</label>
+            <select id="hDiversity">
+              <option value="eco">ቀላል / ቁጠባ (L:0.65, S:0.45, H:0.70)</option>
+              <option value="std" selected>መደበኛ (L:0.80, S:0.60, H:0.80)</option>
+              <option value="peak">ከፍተኛ / ሙሉ ጭነት (1.00 Peak)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="calc-btn" onclick="calculateHouse()">🏗 የቤት ዝርጋታ እና BOQ አስላ</button>
+      </div>
+
+      <div id="houseResultCard" class="card result-box">
+        <h2>📋 የሚያስፈልጉ እቃዎች ዝርዝር</h2>
+        <div class="res-grid">
+          <div class="res-card highlight"><div id="hMainBreaker" class="res-val">0 A</div><div class="res-lbl">Main MCB</div></div>
+          <div class="res-card highlight"><div id="hMainCable" class="res-val">0 mm²</div><div class="res-lbl">ዋና ገመድ</div></div>
+          <div class="res-card"><div id="hDbSize" class="res-val">0 Way</div><div class="res-lbl">DB ሳይዝ</div></div>
+        </div>
+
+        <div class="row"><span>ጠቅላላ Connected Load</span><strong id="hConnectedKw">0 kW</strong></div>
+        <div class="row"><span>የታሰበ Demand Load</span><strong id="hDemandKw">0 kW</strong></div>
+        <div class="row"><span>Peak Safety Floor</span><strong id="hSafeKw">0 kW</strong></div>
+        <div class="row"><span>የተመረጠ ሲስተም</span><strong id="hUsedPhase">-</strong></div>
+
+        <div id="diversityBanner" class="status-banner status-ok" style="display:none;"></div>
+        <div id="meterLimitBanner" class="status-banner status-ok" style="display:none;"></div>
+        <div id="balanceBanner" class="status-banner status-ok" style="display:none;"></div>
+
+        <div id="phaseBalanceBox" class="phase-box" style="display:none;">
+          <div style="font-size:13px; font-weight:800; color:#1e3a8a; margin-bottom:8px;">⚖️ 3-Phase Load Balancing (L1 / L2 / L3)</div>
+          <div id="phaseBars"></div>
+        </div>
+
+        <h3 class="section-title">🔧 የሰርኪውት ክፍፍል (DB Schedule & Voltage Drop)</h3>
+        <div id="hBreakdown"></div>
+
+        <h3 class="section-title">🔘 የማብሪያ ማጥፊያ (Switch) ዝርዝር</h3>
+        <div id="hSwitchList"></div>
+
+        <!-- BOQ & Quotation Generator -->
+        <h3 class="section-title">💰 BOQ & Quotation Generator (የዕቃ ዝርዝርና የዋጋ ተመን)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="currencyUnit">የገንዘብ አይነት</label>
+            <select id="currencyUnit" onchange="recalcBoqTotals()">
+              <option value="ETB" selected>ETB (ብር)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </div>
+          <div>
+            <label for="laborCost">🛠 የእጅ ዋጋ (Labor Cost)</label>
+            <input id="laborCost" type="number" min="0" step="any" value="5000" oninput="recalcBoqTotals()">
+          </div>
+        </div>
+
+        <div class="boq-wrap">
+          <table class="boq-table">
+            <thead>
+              <tr>
+                <th>ዕቃ / ገመድ</th>
+                <th class="num">ብዛት</th>
+                <th>መለኪያ</th>
+                <th class="num">የአንድ ዋጋ</th>
+                <th class="num">ጠቅላላ</th>
+              </tr>
+            </thead>
+            <tbody id="boqTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="quote-summary">
+          <div class="row"><span>ጠቅላላ የዕቃ ዋጋ (Materials)</span><strong id="boqMatTotal">0.00 ETB</strong></div>
+          <div class="row"><span>የእጅ ዋጋ (Labor Cost)</span><strong id="boqLaborTotal">5,000.00 ETB</strong></div>
+          <div class="row"><span class="quote-total">ጠቅላላ ድምር (Grand Total)</span><span id="boqGrandTotal" class="quote-total">0.00 ETB</span></div>
+        </div>
+
+        <div class="export-row">
+          <button type="button" class="save-img-btn" onclick="exportQuoteImage(false)">🧾 Quotation PNG</button>
+          <button type="button" class="share-img-btn" onclick="exportQuoteImage(true)">📤 አጋራ</button>
+          <button type="button" class="pdf-btn" onclick="exportQuotePdf()">📄 PDF / Print</button>
+        </div>
+
+        <!-- Interactive Circuit Tester + Auto-Play Wiring Replay -->
+        <div id="simBox" class="sim-box">
+          <div class="sim-header">
+            <span class="sim-title">🎬 Auto-Play Replay & Circuit Tester</span>
+            <span id="simStatusBadge" class="sim-status">READY</span>
+          </div>
+          <div id="breakerButtons" class="breaker-grid"></div>
+          <div class="sim-actions">
+            <button type="button" id="playReplayBtn" class="play-btn" onclick="startWiringReplay()">🎬 Play Replay</button>
+            <button type="button" class="overload-btn" onclick="triggerOverloadTest()">🔥 Overload +15A</button>
+            <button type="button" class="reset-btn" onclick="resetBreakers()">↺ Reset</button>
+          </div>
+          <div id="replayStepBar" class="replay-step-bar">ሙሉ ፕላን ዝግጁ — ለTikTok ሪከርድ «Play Replay» ይጫኑ</div>
+          <div class="live-canvas-wrap">
+            <canvas id="livePlanCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="export-row">
+          <button type="button" class="save-img-btn" onclick="exportResultImage('house', false)">📐 Wiring Plan PNG</button>
+          <button type="button" class="share-img-btn" onclick="exportResultImage('house', true)">📤 Plan አጋራ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">© Kedir Electric — 📞 0935430659 / 0937252628</div>
+  </div>
+
+  <!-- Printable PDF Quotation Sheet -->
+  <div id="printSheet"></div>
+
+  <script>
+    const mcbSizes = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+    const dbSizes = [4, 6, 8, 12, 16, 18, 24, 36];
+
+    const DIVERSITY_FACTORS = {
+      eco:  { label: "ቀላል / ቁጠባ (Economy)", light: 0.65, socket: 0.45, heavy: 0.70, heavyFloor: 0.85 },
+      std:  { label: "መደበኛ (Standard)",        light: 0.80, socket: 0.60, heavy: 0.80, heavyFloor: 0.90 },
+      peak: { label: "ከፍተኛ / ሙሉ ጭነት (Peak)", light: 1.00, socket: 1.00, heavy: 1.00, heavyFloor: 1.00 }
+    };
+
+    const cableTable = {
+      cu: [
+        { size: 1.5, maxAmp: 15 }, { size: 2.5, maxAmp: 21 }, { size: 4, maxAmp: 28 },
+        { size: 6, maxAmp: 36 }, { size: 10, maxAmp: 50 }, { size: 16, maxAmp: 68 },
+        { size: 25, maxAmp: 89 }, { size: 35, maxAmp: 110 }, { size: 50, maxAmp: 134 }
+      ],
+      al: [
+        { size: 2.5, maxAmp: 16 }, { size: 4, maxAmp: 22 }, { size: 6, maxAmp: 28 },
+        { size: 10, maxAmp: 39 }, { size: 16, maxAmp: 53 }, { size: 25, maxAmp: 70 },
+        { size: 35, maxAmp: 86 }, { size: 50, maxAmp: 104 }
+      ]
+    };
+
+    const DEFAULT_UNIT_PRICES = {
+      cable15: 35, cable25: 55, cable40: 90, conduit: 65,
+      mainMcb: 650, subMcb: 280, db: 1600, jb: 90,
+      sw1: 140, sw2: 220, swTwo: 260, swDp: 450, socket: 180
+    };
+
+    let roomSeq = 0;
+    let lastSingleData = null;
+    let lastHouseData = null;
+    let currentBoqItems = [];
+    let replayTimer = null;
+    let replayStage = 4; // 0=DB only, 1=DB->JB, 2=JB->Switch, 3=Switch->Lamp, 4=Full (Sockets too)
+
+    let simState = {
+      lightOn: true, socketOn: true, heavyOn: true,
+      overloadExtraA: 0, tripped: { light: false, socket: false, heavy: false }
+    };
+
+    function addRoomTemplate(name, lights, sockets, swType, mitad, stove, boiler, dist = 12) {
+      roomSeq++;
+      const id = "room_" + roomSeq;
+      const div = document.createElement("div");
+      div.className = "room-card";
+      div.id = id;
+      div.innerHTML = `
+        <div class="room-top">
+          <input class="r-name" type="text" value="${name}" placeholder="የክፍል ስም">
+          <button type="button" class="remove-room-btn" onclick="document.getElementById('${id}').remove()">✕</button>
+        </div>
+        <div class="grid-3">
+          <div><label>💡 አምፖል</label><input class="r-lights" type="number" min="0" value="${lights}"></div>
+          <div><label>🔌 ሶኬት</label><input class="r-sockets" type="number" min="0" value="${sockets}"></div>
+          <div>
+            <label>🔘 Switch</label>
+            <select class="r-sw">
+              <option value="1-Gang" ${swType === "1-Gang" ? "selected" : ""}>1-Gang</option>
+              <option value="2-Gang" ${swType === "2-Gang" ? "selected" : ""}>2-Gang</option>
+              <option value="Two-Way" ${swType === "Two-Way" ? "selected" : ""}>Two-Way</option>
+              <option value="20A DP" ${swType === "20A DP" ? "selected" : ""}>20A DP</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div><label>⚡ ምጣድ</label><input class="r-mitad" type="number" min="0" value="${mitad}"></div>
+          <div><label>🔥 ስቶቭ</label><input class="r-stove" type="number" min="0" value="${stove}"></div>
+          <div><label>🚿 ቦይለር</label><input class="r-boiler" type="number" min="0" value="${boiler}"></div>
+        </div>
+        <div style="margin-top:8px;">
+          <label style="margin-top:0;">📏 ግምታዊ ርቀት ከDB (m)</label>
+          <input class="r-dist" type="number" min="1" value="${dist}">
+        </div>
+      `;
+      document.getElementById("roomsContainer").appendChild(div);
+    }
+
+    addRoomTemplate("ሳሎን", 2, 3, "2-Gang", 0, 0, 0, 12);
+    addRoomTemplate("መኝታ ቤት", 1, 2, "1-Gang", 0, 0, 0, 15);
+    addRoomTemplate("ማእድ ቤት", 1, 2, "1-Gang", 1, 1, 0, 14);
+    addRoomTemplate("መታጠቢያ", 1, 0, "20A DP", 0, 0, 1, 16);
+
+    function switchTab(tab) {
+      document.getElementById("singleView").style.display = (tab === "single") ? "block" : "none";
+      document.getElementById("houseView").style.display = (tab === "house") ? "block" : "none";
+      document.getElementById("tabSingle").classList.toggle("active", tab === "single");
+      document.getElementById("tabHouse").classList.toggle("active", tab === "house");
+    }
+
+    function setPreset(watt, phase, len, pf = 0.95) {
+      document.getElementById("phaseType").value = phase;
+      document.getElementById("inputMode").value = "watt";
+      document.getElementById("loadVal").value = watt;
+      document.getElementById("cableLen").value = len;
+      document.getElementById("pfVal").value = pf;
+      toggleInputMode();
+      calculate();
+    }
+
+    function updateVoltageHint() {
+      document.getElementById("pfVal").value = (document.getElementById("phaseType").value === "1p") ? "0.95" : "0.85";
+    }
+
+    function toggleInputMode() {
+      const m = document.getElementById("inputMode").value;
+      document.getElementById("loadLabel").textContent = m === "watt" ? "የእቃው ሃይል (Watt)" : (m === "kw" ? "የእቃው ሃይል (kW)" : "የእቃው አምፔር (Amp)");
+    }
+
+    function pickCableWithDrop(currentA, lenM, voltage, phase, mat, minSize, maxDropPct) {
+      const list = cableTable[mat];
+      const rho = (mat === "cu") ? 0.0175 : 0.028;
+      const factor = (phase === "1p") ? 2 : Math.sqrt(3);
+      const baseCable = list.find(c => c.size >= minSize && c.maxAmp >= currentA) || list[list.length - 1];
+      let chosen = baseCable;
+      let vDrop = (factor * lenM * currentA * rho) / chosen.size;
+      let vDropPct = (vDrop / voltage) * 100;
+      if (vDropPct > maxDropPct) {
+        const better = list.find(c => c.size >= chosen.size && (((factor * lenM * currentA * rho) / c.size) / voltage) * 100 <= maxDropPct);
+        if (better && better.size > chosen.size) {
+          chosen = better;
+          vDrop = (factor * lenM * currentA * rho) / chosen.size;
+          vDropPct = (vDrop / voltage) * 100;
+        }
+      }
+      return { size: chosen.size, vDrop, vDropPct };
+    }
+
+    function calculate() {
+      const phase = document.getElementById("phaseType").value;
+      const mode = document.getElementById("inputMode").value;
+      const val = parseFloat(document.getElementById("loadVal").value);
+      const pf = parseFloat(document.getElementById("pfVal").value) || 0.95;
+      const len = parseFloat(document.getElementById("cableLen").value) || 1;
+      const mat = document.getElementById("material").value;
+      if (!val || val <= 0) { alert("እባክዎ ትክክለኛ የሃይል መጠን ያስገቡ።"); return; }
+
+      const voltage = (phase === "3p") ? 400 : 230;
+      let current = mode === "amp" ? val : ((mode === "kw" ? val * 1000 : val) / ((phase === "1p" ? 1 : Math.sqrt(3)) * voltage * pf));
+      const mcb = mcbSizes.find(s => s >= current * 1.2) || 125;
+      const baseMin = (cableTable[mat].find(c => c.maxAmp >= mcb) || cableTable[mat][cableTable[mat].length - 1]).size;
+      const cableInfo = pickCableWithDrop(current, len, voltage, phase, mat, baseMin, 5);
+
+      document.getElementById("resAmp").textContent = current.toFixed(1) + " A";
+      document.getElementById("resBreaker").textContent = mcb + " A";
+      document.getElementById("resCable").textContent = cableInfo.size + " mm²";
+      document.getElementById("resVolt").textContent = voltage + " V";
+      document.getElementById("resVdrop").textContent = cableInfo.vDrop.toFixed(2) + " V (" + cableInfo.vDropPct.toFixed(2) + "%)";
+      document.getElementById("resEndVolt").textContent = Math.max(0, voltage - cableInfo.vDrop).toFixed(1) + " V";
+
+      const st = document.getElementById("vdStatus");
+      st.className = "status-banner " + (cableInfo.vDropPct <= 3 ? "status-ok" : (cableInfo.vDropPct <= 5 ? "status-warn" : "status-bad"));
+      st.textContent = cableInfo.vDropPct <= 3 ? "✅ Voltage Drop ከ 3% በታች (ጥሩ)" : (cableInfo.vDropPct <= 5 ? "⚠️ Voltage Drop በ3%–5% መካከል" : "❌ Voltage Drop ከ 5% በላይ");
+
+      lastSingleData = { mode: "single", phase, mainMcb: mcb, dbWay: 4, rooms: [{ name: `Single Load (${current.toFixed(1)}A)`, lights: 1, sockets: 1, swType: "1-Gang", mitad: 0, stove: 0, boiler: 0, dist: len }] };
+      const rc = document.getElementById("resultCard");
+      rc.style.display = "block";
+      rc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function collectRooms() {
+      return Array.from(document.querySelectorAll("#roomsContainer .room-card")).map((card, idx) => ({
+        name: (card.querySelector(".r-name").value || `ክፍል ${idx + 1}`).trim(),
+        lights: Math.max(0, parseInt(card.querySelector(".r-lights").value, 10) || 0),
+        sockets: Math.max(0, parseInt(card.querySelector(".r-sockets").value, 10) || 0),
+        swType: card.querySelector(".r-sw").value,
+        mitad: Math.max(0, parseInt(card.querySelector(".r-mitad").value, 10) || 0),
+        stove: Math.max(0, parseInt(card.querySelector(".r-stove").value, 10) || 0),
+        boiler: Math.max(0, parseInt(card.querySelector(".r-boiler").value, 10) || 0),
+        dist: Math.max(1, parseFloat(card.querySelector(".r-dist").value) || 12)
+      }));
+    }
+
+    function calculateHouse() {
+      const rooms = collectRooms();
+      const heavy = Math.max(0, parseInt(document.getElementById("hHeavy").value, 10) || 0);
+      const phaseMode = document.getElementById("hPhase").value;
+      const div = DIVERSITY_FACTORS[document.getElementById("hDiversity").value];
+      if (!rooms.length) { alert("እባክዎ ቢያንስ አንድ ክፍል ይጨምሩ።"); return; }
+
+      let lights = 0, sockets = 0, boiler = 0, mitad = 0, stove = 0, totalDist = 0;
+      let maxLightDist = 10, maxSocketDist = 10;
+      const heavyItems = [];
+      const swCounts = { "1-Gang": 0, "2-Gang": 0, "Two-Way": 0, "20A DP": 0 };
+
+      rooms.forEach(r => {
+        lights += r.lights; sockets += r.sockets; boiler += r.boiler; mitad += r.mitad; stove += r.stove;
+        totalDist += r.dist;
+        if (r.lights > 0 && r.dist > maxLightDist) maxLightDist = r.dist;
+        if (r.sockets > 0 && r.dist > maxSocketDist) maxSocketDist = r.dist;
+        if (r.lights > 0 || r.boiler > 0) swCounts[r.swType] = (swCounts[r.swType] || 0) + 1;
+        for (let i = 1; i <= r.mitad; i++) heavyItems.push({ label: `${r.name} - ምጣድ`, watts: 3500, pf: 1.0, mcbA: 25, minCable: 4, dist: r.dist });
+        for (let i = 1; i <= r.stove; i++) heavyItems.push({ label: `${r.name} - ስቶቭ`, watts: 3500, pf: 1.0, mcbA: 25, minCable: 4, dist: r.dist });
+        for (let i = 1; i <= r.boiler; i++) heavyItems.push({ label: `${r.name} - ቦይለር`, watts: 2000, pf: 1.0, mcbA: 16, minCable: 2.5, dist: r.dist });
+      });
+      for (let i = 1; i <= heavy; i++) heavyItems.push({ label: `ከባድ እቃ (AC/ፓምፕ) ${i}`, watts: 2500, pf: 0.88, mcbA: 20, minCable: 4, dist: 15 });
+
+      const lightWatts = lights * 40, socketWatts = sockets * 500;
+      const heavyWatts = heavyItems.reduce((s, it) => s + it.watts, 0);
+      const totalWatts = lightWatts + socketWatts + heavyWatts;
+      const demandWatts = (lightWatts * div.light) + (socketWatts * div.socket) + (heavyWatts * div.heavy);
+      const safeDemandWatts = Math.max(demandWatts, heavyWatts * div.heavyFloor);
+
+      let usedPhase = phaseMode === "auto" ? ((totalWatts >= 9000 || safeDemandWatts >= 7500) ? "3p" : "1p") : phaseMode;
+      const heavyPf = heavyWatts > 0 ? heavyItems.reduce((s, it) => s + (it.watts * it.pf), 0) / heavyWatts : 0.95;
+      const effectivePf = totalWatts > 0 ? ((lightWatts * 0.95) + (socketWatts * 0.92) + (heavyWatts * heavyPf)) / totalWatts : 0.95;
+      const rawCurrent = usedPhase === "1p" ? safeDemandWatts / (230 * Math.max(0.85, effectivePf)) : safeDemandWatts / (Math.sqrt(3) * 400 * Math.max(0.82, effectivePf));
+
+      let mainMcb = mcbSizes.find(s => s >= rawCurrent * 1.15) || 125;
+      const limitBanner = document.getElementById("meterLimitBanner");
+      const divBanner = document.getElementById("diversityBanner");
+      divBanner.style.display = "block"; divBanner.className = "status-banner status-ok";
+      divBanner.textContent = `📊 ${div.label}: Connected ${(totalWatts/1000).toFixed(2)} kW | Demand ${(demandWatts/1000).toFixed(2)} kW`;
+
+      limitBanner.style.display = "block";
+      if (usedPhase === "1p" && mainMcb > 25) {
+        mainMcb = 25; limitBanner.className = "status-banner status-warn";
+        limitBanner.textContent = "⚠️ Single-Phase ቆጣሪ ከፍተኛው 25A ስለሆነ Main MCB 25A ላይ ተገድቧል።";
+      } else {
+        limitBanner.className = "status-banner status-ok";
+        limitBanner.textContent = `✅ ${usedPhase === "1p" ? "1-Phase (230V)" : "3-Phase (400V)"} ጭነት አስተማማኝ ነው።`;
+      }
+
+      const mainCable = (cableTable.cu.find(c => c.maxAmp >= mainMcb) || cableTable.cu[cableTable.cu.length - 1]).size;
+      const lightCircuits = lights > 0 ? Math.ceil(lights / 8) : 0;
+      const socketCircuits = sockets > 0 ? Math.ceil(sockets / 6) : 0;
+      const totalSubBreakers = lightCircuits + socketCircuits + heavyItems.length;
+      const dbWay = dbSizes.find(w => w >= totalSubBreakers + (usedPhase === "3p" ? 8 : 6)) || 36;
+
+      document.getElementById("hMainBreaker").textContent = mainMcb + " A";
+      document.getElementById("hMainCable").textContent = mainCable + " mm²";
+      document.getElementById("hDbSize").textContent = dbWay + " Way";
+      document.getElementById("hConnectedKw").textContent = (totalWatts / 1000).toFixed(2) + " kW";
+      document.getElementById("hDemandKw").textContent = (demandWatts / 1000).toFixed(2) + " kW";
+      document.getElementById("hSafeKw").textContent = (safeDemandWatts / 1000).toFixed(2) + " kW";
+      document.getElementById("hUsedPhase").textContent = usedPhase === "3p" ? "3-Phase (400V)" : "1-Phase (230V)";
+
+      const rows = [], balancePool = [];
+      let c15Size = 1.5, c25Size = 2.5, c40Size = 4;
+
+      if (lightCircuits) {
+        const cInfo = pickCableWithDrop((lightWatts * div.light) / (230 * 0.95), maxLightDist, 230, "1p", "cu", 1.5, 3);
+        c15Size = cInfo.size;
+        rows.push(`<div class="row"><span>💡 መብራት (${lights}) — ${maxLightDist}m</span><strong>${lightCircuits}× 10A MCB | ${cInfo.size} mm² (${cInfo.vDropPct.toFixed(1)}%)</strong></div>`);
+        balancePool.push(lightWatts * div.light);
+      }
+      if (socketCircuits) {
+        const cInfo = pickCableWithDrop((socketWatts * div.socket) / (230 * 0.92), maxSocketDist, 230, "1p", "cu", 2.5, 5);
+        c25Size = cInfo.size;
+        rows.push(`<div class="row"><span>🔌 ሶኬት (${sockets}) — ${maxSocketDist}m</span><strong>${socketCircuits}× 16A MCB | ${cInfo.size} mm² (${cInfo.vDropPct.toFixed(1)}%)</strong></div>`);
+        balancePool.push(socketWatts * div.socket);
+      }
+      heavyItems.forEach(it => {
+        const cInfo = pickCableWithDrop(it.watts / (230 * it.pf), it.dist, 230, "1p", "cu", it.minCable, 5);
+        if (cInfo.size >= 4) c40Size = cInfo.size;
+        rows.push(`<div class="row"><span>${it.label} — ${it.dist}m</span><strong>${it.mcbA}A MCB | ${cInfo.size} mm² (${cInfo.vDropPct.toFixed(1)}%)</strong></div>`);
+        balancePool.push(it.watts * Math.max(div.heavy, div.heavyFloor));
+      });
+
+      const jbCount = Math.max(2, lightCircuits + socketCircuits);
+      rows.push(`<div class="row"><span>📦 Sub-Breaker</span><strong>${totalSubBreakers} ፍሬ</strong></div>`);
+      rows.push(`<div class="row"><span>🔩 Junction Box (JB)</span><strong>${jbCount} ፍሬ</strong></div>`);
+      document.getElementById("hBreakdown").innerHTML = rows.join("");
+
+      const swRows = [];
+      Object.entries(swCounts).forEach(([k, v]) => { if (v > 0) swRows.push(`<div class="row"><span>${k} Switch</span><strong>${v} ፍሬ</strong></div>`); });
+      document.getElementById("hSwitchList").innerHTML = swRows.join("") || '<div class="row"><span>Switch</span><strong>-</strong></div>';
+
+      const phaseBox = document.getElementById("phaseBalanceBox");
+      const balanceBanner = document.getElementById("balanceBanner");
+      if (usedPhase === "3p") {
+        const loads = [0, 0, 0];
+        [...balancePool].sort((a, b) => b - a).forEach(w => { loads[loads.indexOf(Math.min(...loads))] += w; });
+        const maxL = Math.max(...loads, 1), diffPct = ((maxL - Math.min(...loads)) / maxL) * 100;
+        phaseBox.style.display = "block";
+        document.getElementById("phaseBars").innerHTML = ["L1", "L2", "L3"].map((lbl, i) => `
+          <div class="phase-row"><strong style="width:24px;">${lbl}</strong><div class="bar-track"><div class="bar-fill" style="width:${(loads[i]/maxL)*100}%"></div></div><span style="width:68px;text-align:right;font-weight:700;">${(loads[i]/1000).toFixed(2)} kW</span></div>
+        `).join("");
+        balanceBanner.style.display = "block";
+        balanceBanner.className = diffPct > 15 ? "status-banner status-warn" : "status-banner status-ok";
+        balanceBanner.textContent = `⚖️ 3-Phase ልዩነት: ${diffPct.toFixed(0)}%`;
+      } else {
+        phaseBox.style.display = "none"; balanceBanner.style.display = "none";
+      }
+
+      const avgDist = Math.max(10, Math.round(totalDist / Math.max(1, rooms.length)));
+      const cable15M = Math.ceil((lights * avgDist * 1.2) / 10) * 10;
+      const cable25M = Math.ceil((sockets * avgDist * 1.3) / 10) * 10;
+      const cable40M = Math.ceil((heavyItems.length * avgDist * 1.4) / 10) * 10;
+      const conduitLen = Math.max(1, Math.ceil((cable15M + cable25M + cable40M) / 3));
+
+      currentBoqItems = [
+        { name: `ገመድ ${c15Size}mm² (Single Core)`, qty: cable15M, unit: "m", price: DEFAULT_UNIT_PRICES.cable15 },
+        { name: `ገመድ ${c25Size}mm² (Single Core)`, qty: cable25M, unit: "m", price: DEFAULT_UNIT_PRICES.cable25 },
+        { name: `ገመድ ${c40Size}mm² (Heavy/DP)`, qty: cable40M, unit: "m", price: DEFAULT_UNIT_PRICES.cable40 },
+        { name: "ኮንዱይት / ቱቦ (PVC Conduit)", qty: conduitLen, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.conduit },
+        { name: `Main Breaker (${mainMcb}A MCB)`, qty: 1, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.mainMcb },
+        { name: "Sub-Breakers (10A/16A/25A)", qty: Math.max(1, totalSubBreakers), unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.subMcb },
+        { name: `Distribution Board (${dbWay} Way DB)`, qty: 1, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.db },
+        { name: "Junction Box (JB)", qty: jbCount, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.jb },
+        { name: "1-Gang Switch", qty: swCounts["1-Gang"] || 0, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.sw1 },
+        { name: "2-Gang Switch", qty: swCounts["2-Gang"] || 0, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.sw2 },
+        { name: "Two-Way Switch", qty: swCounts["Two-Way"] || 0, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.swTwo },
+        { name: "20A DP Switch", qty: swCounts["20A DP"] || 0, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.swDp },
+        { name: "Socket Outlet", qty: sockets, unit: "ፍሬ", price: DEFAULT_UNIT_PRICES.socket }
+      ].filter(it => it.qty > 0);
+
+      renderBoqTable();
+
+      lastHouseData = { mode: "house", phase: usedPhase, mainMcb, dbWay, rooms, hasHeavy: heavyItems.length > 0 };
+      resetBreakers();
+      const rc = document.getElementById("houseResultCard");
+      rc.style.display = "block";
+      rc.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderBoqTable() {
+      document.getElementById("boqTbody").innerHTML = currentBoqItems.map((it, i) => `
+        <tr>
+          <td>${it.name}</td>
+          <td class="num">${it.qty}</td>
+          <td>${it.unit}</td>
+          <td class="num"><input class="price-inp" type="number" min="0" step="any" value="${it.price}" oninput="updateBoqPrice(${i}, this.value)"></td>
+          <td class="num" id="boqRow_${i}">${(it.qty * it.price).toFixed(2)}</td>
+        </tr>
+      `).join("");
+      recalcBoqTotals();
+    }
+
+    function updateBoqPrice(idx, val) {
+      currentBoqItems[idx].price = Math.max(0, parseFloat(val) || 0);
+      const el = document.getElementById("boqRow_" + idx);
+      if (el) el.textContent = (currentBoqItems[idx].qty * currentBoqItems[idx].price).toFixed(2);
+      recalcBoqTotals();
+    }
+
+    function getBoqTotals() {
+      const mat = currentBoqItems.reduce((s, it) => s + (it.qty * it.price), 0);
+      const labor = Math.max(0, parseFloat(document.getElementById("laborCost").value) || 0);
+      return { mat, labor, grand: mat + labor, curr: document.getElementById("currencyUnit").value };
+    }
+
+    function recalcBoqTotals() {
+      const t = getBoqTotals();
+      const fmt = n => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + t.curr;
+      document.getElementById("boqMatTotal").textContent = fmt(t.mat);
+      document.getElementById("boqLaborTotal").textContent = fmt(t.labor);
+      document.getElementById("boqGrandTotal").textContent = fmt(t.grand);
+    }
+
+    function buildQuotationCanvas() {
+      const t = getBoqTotals();
+      const client = (document.getElementById("clientName").value || "ደንበኛ").trim();
+      const rowH = 34, width = 820, height = 220 + currentBoqItems.length * rowH + 130;
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = "#1d4ed8"; ctx.fillRect(0, 0, width, 96);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px system-ui, sans-serif";
+      ctx.fillText("⚡ Kedir Electric — Quotation / Receipt", 28, 46);
+      ctx.font = "14px system-ui, sans-serif";
+      ctx.fillText("📞 0935430659 / 0937252628   |   የኤሌክትሪክ ዝርጋታና የዋጋ ማቅረቢያ", 28, 76);
+
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.fillText(`ደንበኛ: ${client}`, 28, 132);
+      ctx.fillText(`ቀን: ${new Date().toLocaleDateString()}`, width - 190, 132);
+
+      let y = 165;
+      ctx.fillStyle = "#eff6ff"; ctx.fillRect(28, y, width - 56, 34);
+      ctx.strokeStyle = "#94a3b8"; ctx.strokeRect(28, y, width - 56, 34);
+      ctx.fillStyle = "#1e3a8a"; ctx.font = "bold 13px system-ui, sans-serif";
+      ctx.fillText("ዕቃ / ገመድ", 38, y + 22); ctx.fillText("ብዛት", 440, y + 22);
+      ctx.fillText("የአንድ ዋጋ", 530, y + 22); ctx.fillText("ጠቅላላ", 665, y + 22);
+      y += 34;
+
+      ctx.font = "13px system-ui, sans-serif";
+      currentBoqItems.forEach(it => {
+        ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(28, y, width - 56, rowH);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(it.name, 38, y + 22);
+        ctx.fillText(`${it.qty} ${it.unit}`, 440, y + 22);
+        ctx.fillText(`${it.price.toFixed(2)}`, 530, y + 22);
+        ctx.fillText(`${(it.qty * it.price).toFixed(2)}`, 665, y + 22);
+        y += rowH;
+      });
+
+      y += 18;
+      ctx.font = "bold 15px system-ui, sans-serif";
+      ctx.fillText(`የዕቃ ድምር: ${t.mat.toFixed(2)} ${t.curr}`, width - 290, y); y += 26;
+      ctx.fillText(`የእጅ ዋጋ (Labor): ${t.labor.toFixed(2)} ${t.curr}`, width - 290, y); y += 30;
+      ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 19px system-ui, sans-serif";
+      ctx.fillText(`ጠቅላላ ድምር: ${t.grand.toFixed(2)} ${t.curr}`, width - 330, y);
+      return canvas;
+    }
+
+    async function exportQuoteImage(shouldShare) {
+      if (!currentBoqItems.length) { alert("መጀመሪያ የቤት ዝርጋታውን ያስሉ።"); return; }
+      const canvas = buildQuotationCanvas();
+      const fileName = `kedir-electric-quotation-${Date.now()}.png`;
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        if (shouldShare && navigator.share && navigator.canShare) {
+          const file = new File([blob], fileName, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) { try { await navigator.share({ title: "Kedir Electric — Quotation", files: [file] }); return; } catch (e) {} }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }, "image/png");
+    }
+
+    function exportQuotePdf() {
+      if (!currentBoqItems.length) { alert("መጀመሪያ የቤት ዝርጋታውን ያስሉ።"); return; }
+      const t = getBoqTotals();
+      const client = (document.getElementById("clientName").value || "ደንበኛ").trim();
+      const rowsHtml = currentBoqItems.map(it =>
+        `<tr><td>${it.name}</td><td style="text-align:right;">${it.qty} ${it.unit}</td><td style="text-align:right;">${it.price.toFixed(2)}</td><td style="text-align:right;">${(it.qty * it.price).toFixed(2)}</td></tr>`
+      ).join("");
+      document.getElementById("printSheet").innerHTML = `
+        <div class="print-hdr">
+          <div><h1>⚡ Kedir Electric</h1><div>የዋጋ ማቅረቢያ (Quotation / Receipt)</div></div>
+          <div style="text-align:right;"><div>📞 0935430659 / 0937252628</div><div>ቀን: ${new Date().toLocaleDateString()}</div></div>
+        </div>
+        <div><strong>ደንበኛ:</strong> ${client}</div>
+        <table class="print-table"><thead><tr><th>ዕቃ / ገመድ</th><th>ብዛት</th><th>የአንድ ዋጋ</th><th>ጠቅላላ</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+        <div class="print-sum">
+          <div>የዕቃ ድምር: <strong>${t.mat.toFixed(2)} ${t.curr}</strong></div>
+          <div>የእጅ ዋጋ (Labor): <strong>${t.labor.toFixed(2)} ${t.curr}</strong></div>
+          <div style="font-size:17px;color:#1d4ed8;">ጠቅላላ ድምር: <strong>${t.grand.toFixed(2)} ${t.curr}</strong></div>
+        </div>
+      `;
+      window.print();
+    }
+
+    // Auto-Play Wiring Replay & Interactive Breakers
+    const REPLAY_LABELS = [
+      "ደረጃ 1/4: DB Panel & ዋና ገመድ (Feeder)...",
+      "ደረጃ 2/4: ከ DB ወደ Junction Box (JB1, JB2...) መስመር...",
+      "ደረጃ 3/4: ከ JB ወደ ማብሪያ ማጥፊያ (Switch)...",
+      "ደረጃ 4/4: ከ Switch ወደ × መብራት እና Socket (ሙሉ!) ✅"
+    ];
+
+    function stopWiringReplay() {
+      if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+      const btn = document.getElementById("playReplayBtn");
+      if (btn) btn.textContent = "🎬 Play Replay";
+    }
+
+    function startWiringReplay() {
+      if (!lastHouseData) return;
+      if (replayTimer) {
+        stopWiringReplay();
+        replayStage = 4;
+        document.getElementById("replayStepBar").textContent = "ሙሉ ፕላን ዝግጁ — ለTikTok ሪከርድ «Play Replay» ይጫኑ";
+        renderBreakerButtons();
+        syncLiveCanvas();
+        return;
+      }
+
+      replayStage = 0;
+      const btn = document.getElementById("playReplayBtn");
+      const badge = document.getElementById("simStatusBadge");
+      btn.textContent = "⏹ Stop";
+      badge.textContent = "REPLAYING...";
+      badge.className = "sim-status playing";
+
+      const bar = document.getElementById("replayStepBar");
+      bar.textContent = REPLAY_LABELS[0];
+      syncLiveCanvas();
+
+      replayTimer = setInterval(() => {
+        replayStage++;
+        if (replayStage >= 4) {
+          replayStage = 4;
+          bar.textContent = REPLAY_LABELS[3];
+          syncLiveCanvas();
+          stopWiringReplay();
+          renderBreakerButtons();
+        } else {
+          bar.textContent = REPLAY_LABELS[replayStage];
+          syncLiveCanvas();
+        }
+      }, 1150);
+    }
+
+    function renderBreakerButtons() {
+      const box = document.getElementById("breakerButtons");
+      const defs = [
+        { key: "light", title: "10A MCB — መብራት (×)", sub: "Lighting Circuit" },
+        { key: "socket", title: "16A MCB — ሶኬት", sub: "Outlet Circuit" },
+        { key: "heavy", title: "25A MCB — ከባድ እቃ", sub: "ምጣድ / ስቶቭ / ቦይለር" },
+        { key: "main", title: `MAIN ${lastHouseData?.mainMcb || 25}A MCB`, sub: `Overload +${simState.overloadExtraA}A` }
+      ];
+      box.innerHTML = defs.map(d => {
+        const isTripped = d.key === "main" ? (simState.tripped.light || simState.tripped.socket || simState.tripped.heavy) : simState.tripped[d.key];
+        const isOn = d.key === "main" ? !isTripped : (!isTripped && simState[d.key + "On"]);
+        const cls = isTripped ? "mcb-btn tripped" : (isOn ? "mcb-btn on" : "mcb-btn");
+        return `<button type="button" class="${cls}" onclick="toggleBreaker('${d.key}')">${d.title} — ${isTripped ? "TRIPPED!" : (isOn ? "ON" : "OFF")}<span class="mcb-sub">${d.sub}</span></button>`;
+      }).join("");
+      const anyTrip = simState.tripped.light || simState.tripped.socket || simState.tripped.heavy;
+      const badge = document.getElementById("simStatusBadge");
+      if (!replayTimer) {
+        badge.textContent = anyTrip ? "TRIPPED!" : "LIVE / OK";
+        badge.className = anyTrip ? "sim-status tripped" : "sim-status";
+      }
+    }
+
+    function toggleBreaker(key) {
+      stopWiringReplay(); replayStage = 4;
+      if (key === "main") {
+        const anyTrip = simState.tripped.light || simState.tripped.socket || simState.tripped.heavy;
+        if (anyTrip) { resetBreakers(); return; }
+        const next = !(simState.lightOn && simState.socketOn && simState.heavyOn);
+        simState.lightOn = next; simState.socketOn = next; simState.heavyOn = next;
+      } else if (simState.tripped[key]) {
+        simState.tripped[key] = false; simState[key + "On"] = true;
+      } else {
+        simState[key + "On"] = !simState[key + "On"];
+      }
+      renderBreakerButtons(); syncLiveCanvas();
+    }
+
+    function triggerOverloadTest() {
+      stopWiringReplay(); replayStage = 4;
+      simState.overloadExtraA += 15; simState.tripped.socket = true; simState.socketOn = false;
+      if (lastHouseData?.hasHeavy) { simState.tripped.heavy = true; simState.heavyOn = false; }
+      renderBreakerButtons(); syncLiveCanvas();
+    }
+
+    function resetBreakers() {
+      stopWiringReplay(); replayStage = 4;
+      simState = { lightOn: true, socketOn: true, heavyOn: true, overloadExtraA: 0, tripped: { light: false, socket: false, heavy: false } };
+      const bar = document.getElementById("replayStepBar");
+      if (bar) bar.textContent = "ሙሉ ፕላን ዝግጁ — ለTikTok ሪከርድ «Play Replay» ይጫኑ";
+      renderBreakerButtons(); syncLiveCanvas();
+    }
+
+    function drawArchConduit(ctx, x1, y1, x2, y2, wires = { L: true, N: false, PE: false }) {
+      const list = [];
+      if (wires.L) list.push("#dc2626"); if (wires.N) list.push("#2563eb"); if (wires.PE) list.push("#16a34a");
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      list.forEach((col, i) => {
+        const shift = list.length === 1 ? 0 : (i - (list.length - 1) / 2) * 3.4;
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(x1 + nx * shift, y1 + ny * shift); ctx.lineTo(x2 + nx * shift, y2 + ny * shift); ctx.stroke(); ctx.restore();
+      });
+    }
+
+    function buildDesignCanvas(data, stageOverride) {
+      const stage = (typeof stageOverride === "number") ? stageOverride : 4;
+      const rooms = (data.mode === "house" && Array.isArray(data.rooms)) ? data.rooms : [{ name: "Single Load", lights: 1, sockets: 1, swType: "1-Gang", mitad: 0, stove: 0, boiler: 0, dist: 15 }];
+      const cols = 2, roomRows = Math.max(1, Math.ceil(rooms.length / cols));
+      const dbAreaW = 152, width = 1040, marginRight = 32, headerH = 88, footerH = 66, roomW = (width - dbAreaW - marginRight) / cols, roomH = 248;
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = headerH + (roomRows * roomH) + footerH + 30;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#f4f5f7"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 22px system-ui, sans-serif";
+      ctx.fillText("⚡ Kedir Electric — Architectural Wiring Plan (L / N / PE)", 28, 38);
+      ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 12.5px monospace";
+      ctx.fillText(`DB: ${data.dbWay || "-"}W  |  MAIN MCB: ${data.mainMcb || 25}A  |  ${data.phase === "3p" ? "3Φ 400V" : "1Φ 230V"}`, 28, 63);
+
+      const anyTrip = simState.tripped.light || simState.tripped.socket || simState.tripped.heavy;
+      const planTop = headerH + 6, dbX = 22, dbY = planTop + 18, dbW = 108, dbH = 126;
+      ctx.fillStyle = anyTrip ? "#fee2e2" : "#cbd5e1"; ctx.strokeStyle = anyTrip ? "#dc2626" : "#0f172a"; ctx.lineWidth = 2.8;
+      ctx.fillRect(dbX, dbY, dbW, dbH); ctx.strokeRect(dbX, dbY, dbW, dbH);
+      ctx.fillStyle = anyTrip ? "#dc2626" : "#0f172a"; ctx.font = "bold 12px monospace";
+      ctx.fillText(anyTrip ? "DB TRIPPED!" : "DB PANEL", dbX + 8, dbY + 20);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 10.5px monospace";
+      ctx.fillText(`MAIN: ${data.mainMcb || 25}A`, dbX + 8, dbY + 42); ctx.fillText(`${data.dbWay || 12} Way`, dbX + 8, dbY + 62);
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(dbX + 8, dbY + 92, dbW - 16, 4);
+      ctx.fillStyle = "#2563eb"; ctx.fillRect(dbX + 8, dbY + 100, dbW - 16, 4);
+      ctx.fillStyle = "#16a34a"; ctx.fillRect(dbX + 8, dbY + 108, dbW - 16, 4);
+
+      const spineX = dbX + dbW + 14;
+      if (stage >= 1) {
+        drawArchConduit(ctx, dbX + dbW, dbY + 100, spineX, dbY + 100, { L: true, N: true, PE: true });
+      }
+
+      const planLeft = dbAreaW;
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 5;
+      ctx.strokeRect(planLeft, planTop, roomW * cols, roomRows * roomH);
+
+      const lightLive = !simState.tripped.light && simState.lightOn;
+
+      rooms.forEach((r, idx) => {
+        const col = idx % cols, row = Math.floor(idx / cols);
+        const rx = planLeft + col * roomW, ry = planTop + row * roomH;
+        ctx.fillStyle = "#e2e8f0"; ctx.fillRect(rx, ry, roomW, roomH);
+        ctx.strokeStyle = "#334155"; ctx.lineWidth = 3; ctx.strokeRect(rx, ry, roomW, roomH);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 13.5px sans-serif";
+        ctx.fillText(`${r.name} (${r.dist}m)`, rx + 12, ry + 22);
+
+        const jbX = rx + 36, jbY = ry + 48;
+        if (stage >= 1) {
+          drawArchConduit(ctx, spineX, dbY + 100, spineX, jbY, { L: true, N: true, PE: true });
+          drawArchConduit(ctx, spineX, jbY, jbX - 13, jbY, { L: true, N: true, PE: true });
+        }
+
+        const swX = rx + roomW * 0.42 - 24, swY = ry + roomH - 28;
+        if (stage >= 2) {
+          drawArchConduit(ctx, jbX, jbY + 11, jbX, swY, { L: lightLive, N: false, PE: false });
+          drawArchConduit(ctx, jbX, swY, swX - 6, swY, { L: lightLive, N: false, PE: false });
+        }
+
+        const lampCount = Math.max(1, Math.min(2, r.lights || 1));
+        for (let i = 0; i < lampCount; i++) {
+          const lx = lampCount === 1 ? rx + roomW * 0.5 : rx + roomW * (0.34 + i * 0.32);
+          const ly = ry + 102;
+          if (stage >= 3) {
+            drawArchConduit(ctx, jbX + 13, jbY, lx, jbY, { L: lightLive, N: lightLive, PE: false });
+            drawArchConduit(ctx, lx, jbY, lx, ly - 10, { L: lightLive, N: lightLive, PE: false });
+            drawArchConduit(ctx, swX, swY, lx, ly, { L: lightLive, N: false, PE: false });
+
+            if (lightLive) {
+              const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, 24);
+              g.addColorStop(0, "rgba(250,204,21,0.85)"); g.addColorStop(1, "rgba(250,204,21,0)");
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, 24, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.strokeStyle = lightLive ? "#ca8a04" : "#0f172a"; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.moveTo(lx - 13, ly - 13); ctx.lineTo(lx + 13, ly + 13); ctx.moveTo(lx + 13, ly - 13); ctx.lineTo(lx - 13, ly + 13); ctx.stroke();
+            ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px monospace"; ctx.textAlign = "center";
+            ctx.fillText(`L${idx + 1}.${i + 1} ${lightLive ? "ON" : "OFF"}`, lx, ly - 18); ctx.textAlign = "left";
+          }
+        }
+
+        const hasHeavy = (r.mitad || 0) + (r.stove || 0) + (r.boiler || 0) > 0;
+        if ((r.sockets > 0 || hasHeavy) && stage >= 4) {
+          const skX = rx + roomW - 34, skY = ry + roomH - 64;
+          const isTrip = hasHeavy ? simState.tripped.heavy : simState.tripped.socket;
+          const isOn = hasHeavy ? (!isTrip && simState.heavyOn) : (!isTrip && simState.socketOn);
+          drawArchConduit(ctx, jbX + 13, jbY + 7, skX, jbY + 7, { L: isOn, N: isOn, PE: true });
+          drawArchConduit(ctx, skX, jbY + 7, skX, skY - 9, { L: isOn, N: isOn, PE: true });
+          ctx.strokeStyle = isTrip ? "#dc2626" : (isOn ? "#16a34a" : "#0f172a"); ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(skX, skY, 9.5, Math.PI * 0.15, Math.PI * 0.85, false); ctx.stroke();
+          ctx.fillStyle = isTrip ? "#dc2626" : "#0f172a"; ctx.font = "bold 9.5px monospace"; ctx.textAlign = "center";
+          ctx.fillText(isTrip ? "TRIPPED!" : (hasHeavy ? "DP" : `SK(${r.sockets})`), skX, skY - 14); ctx.textAlign = "left";
+        }
+
+        if (stage >= 1) {
+          ctx.fillStyle = "#fef08a"; ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.8;
+          ctx.fillRect(jbX - 13, jbY - 11, 26, 22); ctx.strokeRect(jbX - 13, jbY - 11, 26, 22);
+          ctx.fillStyle = "#0f172a"; ctx.font = "bold 9px monospace"; ctx.fillText(`JB${idx + 1}`, jbX - 10, jbY + 3);
+        }
+
+        if (stage >= 2) {
+          ctx.fillStyle = lightLive ? "#dcfce7" : "#ffffff"; ctx.strokeStyle = lightLive ? "#15803d" : "#0f172a";
+          ctx.beginPath(); ctx.arc(swX, swY, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      });
+
+      const fh = canvas.height - footerH;
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(0, fh, canvas.width, footerH);
+      ctx.fillStyle = "#f1f5f9"; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("L (ቀይ)  |  N (ሰማያዊ)  |  PE (አረንጓዴ)  |  📞 0935430659 / 0937252628  |  © Kedir Electric", canvas.width / 2, fh + 36);
+      ctx.textAlign = "left";
+      return canvas;
+    }
+
+    function syncLiveCanvas() {
+      if (!lastHouseData) return;
+      const src = buildDesignCanvas(lastHouseData, replayStage);
+      const dst = document.getElementById("livePlanCanvas");
+      dst.width = src.width; dst.height = src.height;
+      dst.getContext("2d").drawImage(src, 0, 0);
+    }
+
+    async function exportResultImage(type, shouldShare) {
+      const data = type === "house" ? lastHouseData : lastSingleData;
+      if (!data) { alert("መጀመሪያ ስሌቱን ያስሉ።"); return; }
+      const canvas = buildDesignCanvas(data, 4);
+      const fileName = `kedir-electric-plan-${type}-${Date.now()}.png`;
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        if (shouldShare && navigator.share && navigator.canShare) {
+          const file = new File([blob], fileName, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) { try { await navigator.share({ title: "Kedir Electric — Plan", files: [file] }); return; } catch (e) {} }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }, "image/png");
+    }
+  </script>
+</body>
+</html>
